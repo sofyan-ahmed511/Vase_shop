@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!--=============== FAVICON ===============-->
+    <link rel="shortcut icon" href="https://assets.codepen.io/7773162/favicon.png" type="image/x-icon">
+
+    <!--=============== REMIX ICONS ===============-->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <!--=============== CSS ===============-->
+    <link rel="stylesheet" href="assets/css/styles.css">
+
+    <title>Cactus Plant - Plantex</title>
+    
+    <style>
+        /* زر الشراء الآن - يبقى أسود دائمًا */
+        .product-details__buy-now {
+            background-color: #000000;
+            color: #ffffff;
+        }
+
+        .product-details__buy-now:hover {
+            background-color: #333333;
+            color: #ffffff;
+        }
+
+        /* بالنسبة لوضع الظلام، تأكد من أن النص يبقى أبيض */
+        .dark-theme .product-details__buy-now {
+            background-color: #000000;
+            color: #ffffff;
+        }
+
+        .dark-theme .product-details__buy-now:hover {
+            background-color: #333333;
+            color: #ffffff;
+        }
+        
+        /* أنماط صفحة تفاصيل المنتج */
+        .product-details__container {
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+        
+        .product-details__images {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .product-details__main-image {
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 4px 16px hsla(var(--hue), 4%, 15%, 0.1);
+        }
+        
+        .product-details__main-image img {
+            width: 100%;
+            height: auto;
+            transition: 0.3s;
+        }
+        
+        .product-details__thumbnails {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .product-details__thumbnail {
+            width: 80px;
+            height: 80px;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .product-details__thumbnail.active,
+        .product-details__thumbnail:hover {
+            opacity: 1;
+            border-color: var(--first-color);
+        }
+        
+        .product-details__thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .product-details__info {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .product-details__title {
+            font-size: var(--h1-font-size);
+            color: var(--title-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-details__rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .product-details__stars {
+            color: #ffc107;
+            display: flex;
+            gap: 0.1rem;
+        }
+        
+        .product-details__review-count {
+            font-size: var(--small-font-size);
+            color: var(--text-color-light);
+        }
+        
+        .product-details__price {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .product-details__current-price {
+            font-size: var(--h2-font-size);
+            font-weight: var(--font-semi-bold);
+            color: var(--first-color);
+        }
+        
+        .product-details__original-price {
+            font-size: var(--normal-font-size);
+            text-decoration: line-through;
+            color: var(--text-color-light);
+        }
+        
+        .product-details__description {
+            line-height: 1.6;
+        }
+        
+        .product-details__options {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .product-details__quantity {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .product-details__option-title {
+            font-weight: var(--font-medium);
+            color: var(--title-color);
+        }
+        
+        .product-details__quantity-controls {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--text-color-light);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        
+        .product-details__quantity-btn {
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            font-size: 1.25rem;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .product-details__quantity-btn:hover {
+            background-color: var(--first-color-lighten);
+        }
+        
+        .product-details__quantity-input {
+            width: 50px;
+            text-align: center;
+            border: none;
+            border-left: 1px solid var(--text-color-light);
+            border-right: 1px solid var(--text-color-light);
+            padding: 0.5rem;
+            font-size: var(--normal-font-size);
+        }
+        
+        .product-details__actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .product-details__add-to-cart,
+        .product-details__buy-now {
+            flex: 1;
+            min-width: 150px;
+            justify-content: center;
+        }
+        
+        .product-details__meta {
+            display: grid;
+            gap: 0.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--text-color-light);
+        }
+        
+        .product-details__meta-item {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .product-details__meta-title {
+            font-weight: var(--font-medium);
+            color: var(--title-color);
+            min-width: 80px;
+        }
+        
+        .product-details__meta-value {
+            color: var(--text-color);
+        }
+        
+        /* Product Tabs */
+        .product-details__tabs {
+            margin-bottom: 3rem;
+        }
+        
+        .product-details__tab-headers {
+            display: flex;
+            border-bottom: 1px solid var(--text-color-light);
+            margin-bottom: 2rem;
+        }
+        
+        .product-details__tab-header {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            font-weight: var(--font-medium);
+            color: var(--text-color);
+            position: relative;
+            transition: 0.3s;
+        }
+        
+        .product-details__tab-header.active,
+        .product-details__tab-header:hover {
+            color: var(--first-color);
+        }
+        
+        .product-details__tab-header.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--first-color);
+            border-radius: 3px 3px 0 0;
+        }
+        
+        .product-details__tab-content {
+            display: none;
+        }
+        
+        .product-details__tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .product-details__tab-content h3 {
+            margin-bottom: 1rem;
+            color: var(--title-color);
+        }
+        
+        .product-details__tab-content p {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+        
+        .product-details__tab-content ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .product-details__tab-content li {
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
+        }
+        
+        .product-details__info-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .product-details__info-table th,
+        .product-details__info-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--text-color-light);
+        }
+        
+        .product-details__info-table th {
+            font-weight: var(--font-medium);
+            color: var(--title-color);
+            width: 30%;
+        }
+        
+        /* Reviews */
+        .product-details__review-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background-color: var(--first-color-lighten);
+            border-radius: 0.5rem;
+        }
+        
+        .product-details__average-rating {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .product-details__average-score {
+            font-size: 2rem;
+            font-weight: var(--font-semi-bold);
+            color: var(--title-color);
+        }
+        
+        .product-details__total-reviews {
+            font-size: var(--small-font-size);
+            color: var(--text-color);
+        }
+        
+        .product-details__add-review-btn {
+            background-color: var(--first-color);
+        }
+        
+        .product-details__reviews {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .product-details__review {
+            padding: 1.5rem;
+            border: 1px solid var(--text-color-light);
+            border-radius: 0.5rem;
+        }
+        
+        .product-details__review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-details__reviewer {
+            font-weight: var(--font-medium);
+            color: var(--title-color);
+        }
+        
+        .product-details__review-date {
+            font-size: var(--small-font-size);
+            color: var(--text-color-light);
+        }
+        
+        .product-details__review-text {
+            margin-top: 0.5rem;
+            line-height: 1.6;
+        }
+        
+        /* Related Products */
+        .product-details__related {
+            margin-top: 3rem;
+        }
+        
+        /* Responsive Design */
+        @media screen and (max-width: 767px) {
+            .product-details__container {
+                grid-template-columns: 1fr;
+            }
+            
+            .product-details__thumbnails {
+                justify-content: center;
+            }
+            
+            .product-details__actions {
+                flex-direction: column;
+            }
+            
+            .product-details__tab-headers {
+                flex-direction: column;
+            }
+            
+            .product-details__review-summary {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+        
+        @media screen and (min-width: 768px) {
+            .product-details__container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media screen and (min-width: 992px) {
+            .product-details__images {
+                grid-template-columns: auto 1fr;
+            }
+            
+            .product-details__thumbnails {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!--==================== HEADER ====================-->
+    <header class="header" id="header">
+        <nav class="nav container">
+            <a href="index.html" class="nav__logo">
+                <i class="ri-leaf-line nav__logo-icon"></i> SOF_YAN
+            </a>
+
+            <div class="nav__menu" id="nav-menu">
+                <ul class="nav__list">
+                    <li class="nav__item">
+                        <a href="index.html" class="nav__link">Home</a>
+                    </li>
+                    <li class="nav__item">
+                        <a href="index.html#about" class="nav__link">About</a>
+                    </li>
+                    <li class="nav__item">
+                        <a href="index.html#products" class="nav__link">Products</a>
+                    </li>
+                    <li class="nav__item">
+                        <a href="index.html#faqs" class="nav__link">FAQs</a>
+                    </li>
+                    <li class="nav__item">
+                        <a href="index.html#contact" class="nav__link">Contact Us</a>
+                    </li>
+                </ul>
+
+                <div class="nav__close" id="nav-close">
+                    <i class="ri-close-line"></i>
+                </div>
+            </div>
+
+            <div class="nav__btns">
+                <!-- Theme change button -->
+                <i class="ri-moon-line change-theme" id="theme-button"></i>
+
+                <div class="nav__toggle" id="nav-toggle">
+                    <i class="ri-menu-line"></i>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="main">
+        <!--==================== PRODUCT DETAILS ====================-->
+        <section class="product-details section container">
+            <div class="product-details__container grid">
+                <!-- Product Images -->
+                <div class="product-details__images">
+                    <div class="product-details__main-image">
+                        <img src="https://assets.codepen.io/7773162/product5_1.png" alt="Cactus Plant" id="main-image">
+                    </div>
+                    
+                </div>
+
+                <!-- Product Info -->
+                <div class="product-details__info">
+                    <h1 class="product-details__title">Cactus Plant</h1>
+                    
+                    <div class="product-details__rating">
+                        <div class="product-details__stars">
+                            <i class="ri-star-fill"></i>
+                            <i class="ri-star-fill"></i>
+                            <i class="ri-star-fill"></i>
+                            <i class="ri-star-fill"></i>
+                            <i class="ri-star-line"></i>
+                        </div>
+                        <span class="product-details__review-count">(86 reviews)</span>
+                    </div>
+                    
+                    <div class="product-details__price">
+                        <span class="product-details__current-price">$11.99</span>
+                        <span class="product-details__original-price">$14.99</span>
+                    </div>
+                    
+                    <p class="product-details__description">
+                        This beautiful cactus plant is perfect for home or office decoration. 
+                        It requires minimal maintenance and adds a touch of nature to any space. 
+                        The plant comes in a stylish pot that complements its unique appearance.
+                    </p>
+
+                    <div class="product-details__options">
+                        <div class="product-details__quantity">
+                            <span class="product-details__option-title">Quantity:</span>
+                            <div class="product-details__quantity-controls">
+                                <button class="product-details__quantity-btn" id="decrease-qty">-</button>
+                                <input type="number" value="1" min="1" class="product-details__quantity-input" id="quantity">
+                                <button class="product-details__quantity-btn" id="increase-qty">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="product-details__actions">
+                        <button class="button button--flex product-details__add-to-cart">
+                            <i class="ri-shopping-bag-line"></i> Add to Cart
+                        </button>
+                        <button class="button button--flex product-details__buy-now">
+                            <i class="ri-flashlight-line"></i> Buy Now
+                        </button>
+                    </div>
+
+                    <div class="product-details__meta">
+                        <div class="product-details__meta-item">
+                            <span class="product-details__meta-title">SKU:</span>
+                            <span class="product-details__meta-value">CT5678</span>
+                        </div>
+                        <div class="product-details__meta-item">
+                            <span class="product-details__meta-title">Category:</span>
+                            <span class="product-details__meta-value">Cacti & Succulents</span>
+                        </div>
+                        <div class="product-details__meta-item">
+                            <span class="product-details__meta-title">Tags:</span>
+                            <span class="product-details__meta-value">Cactus, Desktop, Low Maintenance</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Tabs -->
+            <div class="product-details__tabs">
+                <div class="product-details__tab-headers">
+                    <div class="product-details__tab-header active" data-tab="description">Description</div>
+                    <div class="product-details__tab-header" data-tab="additional-info">Additional Information</div>
+                    <div class="product-details__tab-header" data-tab="reviews">Reviews (86)</div>
+                </div>
+
+                <div class="product-details__tab-contents">
+                    <div class="product-details__tab-content active" id="description-tab">
+                        <h3>Product Description</h3>
+                        <p>
+                            This beautiful cactus plant is perfect for home or office decoration. 
+                            It requires minimal maintenance and adds a touch of nature to any space. 
+                            The plant comes in a stylish pot that complements its unique appearance.
+                        </p>
+                        <p>
+                            Cacti are known for their ability to thrive in dry conditions, making them 
+                            ideal for those who may not have a green thumb. This particular variety 
+                            features a stunning green color with subtle patterns that catch the light beautifully.
+                        </p>
+                        <h3>Care Instructions</h3>
+                        <ul>
+                            <li>Place in a bright area with indirect sunlight</li>
+                            <li>Water sparingly - once every 2-3 weeks</li>
+                            <li>Use well-draining soil to prevent root rot</li>
+                            <li>Ideal temperature range: 65-80°F (18-27°C)</li>
+                        </ul>
+                    </div>
+
+                    <div class="product-details__tab-content" id="additional-info-tab">
+                        <h3>Additional Information</h3>
+                        <table class="product-details__info-table">
+                            <tr>
+                                <th>Plant Height</th>
+                                <td>6-8 inches (including pot)</td>
+                            </tr>
+                            <tr>
+                                <th>Pot Diameter</th>
+                                <td>4 inches</td>
+                            </tr>
+                            <tr>
+                                <th>Maintenance</th>
+                                <td>Low</td>
+                            </tr>
+                            <tr>
+                                <th>Sunlight</th>
+                                <td>Indirect sunlight</td>
+                            </tr>
+                            <tr>
+                                <th>Watering</th>
+                                <td>Every 2-3 weeks</td>
+                            </tr>
+                            <tr>
+                                <th>Delivery</th>
+                                <td>Within 3-5 business days</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="product-details__tab-content" id="reviews-tab">
+                        <h3>Customer Reviews</h3>
+                        <div class="product-details__review-summary">
+                            <div class="product-details__average-rating">
+                                <span class="product-details__average-score">4.0</span>
+                                <div class="product-details__stars">
+                                    <i class="ri-star-fill"></i>
+                                    <i class="ri-star-fill"></i>
+                                    <i class="ri-star-fill"></i>
+                                    <i class="ri-star-fill"></i>
+                                    <i class="ri-star-line"></i>
+                                </div>
+                                <span class="product-details__total-reviews">Based on 86 reviews</span>
+                            </div>
+                            <button class="button button--flex product-details__add-review-btn">
+                                <i class="ri-edit-line"></i> Write a Review
+                            </button>
+                        </div>
+
+                        <div class="product-details__reviews">
+                            <div class="product-details__review">
+                                <div class="product-details__review-header">
+                                    <div class="product-details__reviewer">Alex Martinez</div>
+                                    <div class="product-details__review-date">November 5, 2023</div>
+                                </div>
+                                <div class="product-details__stars">
+                                    <i class="ri-star-fill"></i>
+                                    <i class="ri-star-fill"></i>
+                                    <i class="ri-star-fill"></i>
+                                    <i class="ri-star-fill"></i>
+                                    <i class="ri-star-fill"></i>
+                                </div>
+                                <p class="product-details__review-text">
+                                    Absolutely love my cactus! It arrived in perfect condition and was even better than pictured. 
+                                    The pot is high quality and the plant itself is healthy and thriving. Highly recommend!
+                                </p>
+                            </div>
+
+                            <div class="product-details__review">
+                                <div class="product-details__review-header">
+                                    <div class="product-details__reviewer">Jessica Kim</div>
+                                    <div class="product-details__review-date">October 28, 2023</div>
+                                </div>
+                                <div class="product-details__stars">
+                                    <i class="ri-star-fill"></i>
+                                    <i class="ri-star-fill"></i>
+                                    <i class="ri-star-fill"></i>
+                                    <i class="ri-star-fill"></i>
+                                    <i class="ri-star-line"></i>
+                                </div>
+                                <p class="product-details__review-text">
+                                    Beautiful plant, but it was slightly smaller than I expected. The pattern is gorgeous though, 
+                                    and it looks great on my desk. Packaging was excellent and it arrived undamaged.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Products -->
+            <div class="product-details__related">
+                <h2 class="section__title-center">Related Products</h2>
+                <div class="product__container grid">
+                    <article class="product__card">
+                        <div class="product__circle"></div>
+                        <img src="https://assets.codepen.io/7773162/product1_1.png" alt="" class="product__img">
+                        <h3 class="product__title">Cacti Plant</h3>
+                        <span class="product__price">$19.99</span>
+                        <button class="button--flex product__button">
+                            <i class="ri-shopping-bag-line"></i>
+                        </button>
+                    </article>
+
+                    <article class="product__card">
+                        <div class="product__circle"></div>
+                        <img src="https://assets.codepen.io/7773162/product3_1.png" alt="" class="product__img">
+                        <h3 class="product__title">Aloe Vera Plant</h3>
+                        <span class="product__price">$7.99</span>
+                        <button class="button--flex product__button">
+                            <i class="ri-shopping-bag-line"></i>
+                        </button>
+                    </article>
+
+                    <article class="product__card">
+                        <div class="product__circle"></div>
+                        <img src="https://assets.codepen.io/7773162/product4_1.png" alt="" class="product__img">
+                        <h3 class="product__title">Succulent Plant</h3>
+                        <span class="product__price">$5.99</span>
+                        <button class="button--flex product__button">
+                            <i class="ri-shopping-bag-line"></i>
+                        </button>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!--==================== FOOTER ====================-->
+    <footer class="footer section">
+        <div class="footer__container container grid">
+            <div class="footer__content">
+                <a href="#" class="footer__logo">
+                    <i class="ri-leaf-line footer__logo-icon"></i> SOF_YAN
+                </a>
+
+                <h3 class="footer__title">
+                    Subscribe to our newsletter <br> to stay update
+                </h3>
+
+                <div class="footer__subscribe">
+                    <input type="email" placeholder="Enter your email" class="footer__input">
+
+                    <button class="button button--flex footer__button">
+                        Subscribe
+                        <i class="ri-arrow-right-up-line button__icon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="footer__content">
+                <h3 class="footer__title">Our Address</h3>
+
+                <ul class="footer__data">
+                    <li class="footer__information">1234 - Peru</li>
+                    <li class="footer__information">La Libertad - 43210</li>
+                    <li class="footer__information">123-456-789</li>
+                </ul>
+            </div>
+
+            <div class="footer__content">
+                <h3 class="footer__title">Contact Us</h3>
+
+                <ul class="footer__data">
+                    <li class="footer__information">+201080182554</li>
+
+                    <div class="footer__social">
+                        <a href="https://www.facebook.com/" class="footer__social-link">
+                            <i class="ri-facebook-fill"></i>
+                        </a>
+                        <a href="https://www.instagram.com/" class="footer__social-link">
+                            <i class="ri-instagram-line"></i>
+                        </a>
+                        <a href="https://twitter.com/" class="footer__social-link">
+                            <i class="ri-twitter-fill"></i>
+                        </a>
+                    </div>
+                </ul>
+            </div>
+
+            <div class="footer__content">
+                <h3 class="footer__title">
+                    We accept all credit cards
+                </h3>
+
+                <div class="footer__cards">
+                    <img src="https://assets.codepen.io/7773162/card1.png" alt="" class="footer__card">
+                    <img src="https://assets.codepen.io/7773162/card2.png" alt="" class="footer__card">
+                    <img src="https://assets.codepen.io/7773162/card3.png" alt="" class="footer__card">
+                    <img src="https://assets.codepen.io/7773162/card4.png" alt="" class="footer__card">
+                </div>
+            </div>
+        </div>
+
+        <p class="footer__copy">&#169; KrautGTI. All rigths reserved</p>
+    </footer>
+
+    <!--=============== SCROLL UP ===============-->
+    <a href="#" class="scrollup" id="scroll-up">
+        <i class="ri-arrow-up-fill scrollup__icon"></i>
+    </a>
+
+    <!--=============== SCROLL REVEAL ===============-->
+    <script src="assets/js/scrollreveal.min.js"></script>
+
+    <!--=============== MAIN JS ===============-->
+    <script src="assets/js/main.js"></script>
+    
+    <!--=============== PRODUCT DETAILS JS ===============-->
+    <script>
+        // Product Details functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Thumbnail image selection
+            const thumbnails = document.querySelectorAll('.product-details__thumbnail');
+            const mainImage = document.getElementById('main-image');
+            
+            thumbnails.forEach(thumb => {
+                thumb.addEventListener('click', function() {
+                    // Remove active class from all thumbnails
+                    thumbnails.forEach(t => t.classList.remove('active'));
+                    
+                    // Add active class to clicked thumbnail
+                    this.classList.add('active');
+                    
+                    // Change main image
+                    mainImage.src = this.getAttribute('data-image');
+                });
+            });
+            
+            // Quantity controls
+            const quantityInput = document.getElementById('quantity');
+            const decreaseBtn = document.getElementById('decrease-qty');
+            const increaseBtn = document.getElementById('increase-qty');
+            
+            decreaseBtn.addEventListener('click', function() {
+                let currentValue = parseInt(quantityInput.value);
+                if (currentValue > 1) {
+                    quantityInput.value = currentValue - 1;
+                }
+            });
+            
+            increaseBtn.addEventListener('click', function() {
+                let currentValue = parseInt(quantityInput.value);
+                quantityInput.value = currentValue + 1;
+            });
+            
+            // Tab switching
+            const tabHeaders = document.querySelectorAll('.product-details__tab-header');
+            const tabContents = document.querySelectorAll('.product-details__tab-content');
+            
+            tabHeaders.forEach(header => {
+                header.addEventListener('click', function() {
+                    // Remove active class from all headers and contents
+                    tabHeaders.forEach(h => h.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked header
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // Add to cart animation
+            const addToCartBtn = document.querySelector('.product-details__add-to-cart');
+            addToCartBtn.addEventListener('click', function() {
+                alert('Product added to cart successfully!');
+            });
+            
+            // Buy now animation
+            const buyNowBtn = document.querySelector('.product-details__buy-now');
+            buyNowBtn.addEventListener('click', function() {
+                alert('Redirecting to checkout...');
+            });
+        });
+    </script>
+</body>
+
+</html>
